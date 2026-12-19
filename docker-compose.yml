@@ -1,0 +1,25 @@
+
+services:
+  olist-ingestion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: olist-ingestion
+    working_dir: /app
+    command: python ingestion/load_to_duckdb.py
+    volumes:
+      - ./data:/app/data:ro
+      - ./warehouse:/app/warehouse
+    restart: "no"
+
+  dbt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: olist-dbt
+    working_dir: /app/dbt
+    command: dbt debug --profiles-dir .
+    volumes:
+      - ./dbt:/app/dbt
+      - ./warehouse:/app/warehouse
+    restart: "no"

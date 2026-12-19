@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: mart_customer_analytics
+    description: Customer segmentation and spending analysis.
+
+    columns:
+      - name: customer_segment
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values:
+                  - One-time Customer
+                  - Repeat Customer
+                  - Loyal Customer
+
+      - name: total_customers
+        data_tests:
+          - not_null
+
+      - name: total_customer_spending
+        data_tests:
+          - not_null

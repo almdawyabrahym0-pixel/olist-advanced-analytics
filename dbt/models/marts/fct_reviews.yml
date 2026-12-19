@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: fct_reviews
+    description: Customer review fact table for satisfaction analysis.
+
+    columns:
+      - name: review_id
+        data_tests:
+          - not_null
+
+      - name: order_id
+        data_tests:
+          - not_null
+
+      - name: review_score
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: review_sentiment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Positive
+                  - Neutral
+                  - Negative
+                  - Unknown

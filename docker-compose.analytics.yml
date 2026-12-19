@@ -1,0 +1,27 @@
+services:
+  analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile.analytics
+    container_name: olist-analytics
+    working_dir: /app/notebooks
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./warehouse:/app/warehouse
+    restart: "no"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: olist-dashboard
+    working_dir: /app
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./streamlit_app:/app/streamlit_app
+      - ./warehouse:/app/warehouse:ro
+    restart: unless-stopped

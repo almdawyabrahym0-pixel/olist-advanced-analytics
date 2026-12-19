@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: olist
+    description: Raw Olist Brazilian e-commerce dataset
+    schema: raw
+
+    tables:
+      - name: customers
+        columns:
+          - name: customer_id
+            data_tests:
+              - not_null
+              - unique
+
+          - name: customer_unique_id
+            data_tests:
+              - not_null
+
+      - name: geolocation
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: products
+      - name: sellers
+      - name: product_category_name_translation

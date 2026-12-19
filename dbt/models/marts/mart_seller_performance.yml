@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: mart_seller_performance
+    description: Seller sales performance and segmentation.
+
+    columns:
+      - name: seller_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: total_sales
+        data_tests:
+          - not_null
+
+      - name: seller_performance_segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - High Performer
+                  - Medium Performer
+                  - Low Performer

@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer-level purchase behavior using unique customer identity.
+
+    columns:
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: total_orders
+        data_tests:
+          - not_null
+
+      - name: customer_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - One-time Customer
+                  - Repeat Customer
+                  - Loyal Customer
