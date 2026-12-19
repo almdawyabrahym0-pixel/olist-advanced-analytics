@@ -20,6 +20,6 @@
    docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d --build dashboard
    ```
 5. Open:
-   `http://localhost:8501`
+   `http://localhost:8502`
 
 The dashboard reads `warehouse/olist.duckdb` in read-only mode. It does not modify the warehouse.
