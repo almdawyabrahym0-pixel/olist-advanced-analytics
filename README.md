@@ -223,11 +223,11 @@ The full walkthrough, including the data step and the SQL Server load, is in
 
 Source data: the public Olist Brazilian e-commerce dataset. Warehouse, models, notebooks, Streamlit app, dashboard and this README by Ibrahim Al-Maadawi, signed D.A. HEMA.
 
+Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
+ready as a GitHub Actions job in `scripts/ci/checks.yml`.
+
 <p align="center">
   <a href="https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
   <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-121828?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
   <a href="https://github.com/almdawyabrahym0-pixel/olist-advanced-analytics"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
 </p>
-
-Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
-ready as a GitHub Actions job in `scripts/ci/checks.yml`.
