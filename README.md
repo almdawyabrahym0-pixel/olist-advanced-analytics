@@ -117,7 +117,8 @@ Prerequisites: Docker, or Python 3.11+ with DuckDB and dbt-duckdb installed loca
 docker compose up olist-ingestion
 ```
 
-3. Build the models. dbt needs a `dbt/profiles.yml` (git-ignored) pointing at the DuckDB file:
+3. Build the models. dbt needs a `dbt/profiles.yml` (git-ignored) pointing at the DuckDB file. Copy the
+   ready-made example first: `cp dbt/profiles.yml.example dbt/profiles.yml`.
 
 ```yaml
 olist_analytics:

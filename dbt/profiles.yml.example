@@ -1,0 +1,10 @@
+# Copy this file to dbt/profiles.yml (git-ignored) before the first build.
+# The path is the one the containers see: docker-compose.yml mounts ./warehouse at /app/warehouse.
+olist_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /app/warehouse/olist.duckdb
+      schema: main
+      threads: 4
