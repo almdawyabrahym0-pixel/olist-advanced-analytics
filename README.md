@@ -228,3 +228,6 @@ Source data: the public Olist Brazilian e-commerce dataset. Warehouse, models, n
   <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-121828?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
   <a href="https://github.com/almdawyabrahym0-pixel/olist-advanced-analytics"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
 </p>
+
+Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
+ready as a GitHub Actions job in `scripts/ci/checks.yml`.
