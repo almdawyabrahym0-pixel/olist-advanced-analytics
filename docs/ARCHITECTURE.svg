@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="444" viewBox="0 0 1200 444" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Olist analytics architecture: nine raw CSVs, DuckDB load, dbt warehouse, dbt tests, notebooks, Streamlit and static dashboard">
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8A97AB"/></marker>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0.55"/></linearGradient>
+</defs>
+<rect width="1200" height="444" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1200" height="6" fill="url(#bar)"/>
+<text x="22" y="46" font-size="21" font-weight="700" fill="#0F172A">Olist Advanced Analytics</text>
+<text x="22" y="72" font-size="13.5" fill="#5A6779">From nine public CSVs to a warehouse, five notebooks and two dashboards</text>
+<rect x="22.0" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="22.0" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="46.0" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="46.0" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">1</text>
+<text x="66.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Source</text>
+<text x="37.0" y="174" font-size="12.5" fill="#4A5568">9 public Olist CSVs</text>
+<text x="37.0" y="193" font-size="12.5" fill="#4A5568">99,441 orders,</text>
+<text x="37.0" y="212" font-size="12.5" fill="#4A5568">Sep 2016 - Oct 2018</text>
+<line x1="200.7" y1="179.0" x2="212.7" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="218.7" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="218.7" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="242.7" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="242.7" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2</text>
+<text x="262.7" y="141" font-size="15" font-weight="700" fill="#0F172A">Load</text>
+<text x="233.7" y="174" font-size="9.4" fill="#4A5568">ingestion/load_to_duckdb.py</text>
+<text x="233.7" y="193" font-size="12.5" fill="#4A5568">CSVs to DuckDB</text>
+<text x="233.7" y="212" font-size="12.1" fill="#4A5568">schema raw, unchanged</text>
+<line x1="397.3" y1="179.0" x2="409.3" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="415.3" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="415.3" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="439.3" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="439.3" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">3</text>
+<text x="459.3" y="141" font-size="15" font-weight="700" fill="#0F172A">Model</text>
+<text x="430.3" y="174" font-size="12.5" fill="#4A5568">dbt: 9 staging,</text>
+<text x="430.3" y="193" font-size="11.6" fill="#4A5568">4 intermediate, 3 dims</text>
+<text x="430.3" y="212" font-size="12.5" fill="#4A5568">+ 4 facts + 5 marts</text>
+<line x1="594.0" y1="179.0" x2="606.0" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="612.0" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="612.0" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="636.0" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="636.0" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">4</text>
+<text x="656.0" y="141" font-size="15" font-weight="700" fill="#0F172A">Test</text>
+<text x="627.0" y="174" font-size="12.5" fill="#4A5568">63 schema tests and</text>
+<text x="627.0" y="193" font-size="12.5" fill="#4A5568">7 singular tests on</text>
+<text x="627.0" y="212" font-size="11.6" fill="#4A5568">keys and relationships</text>
+<line x1="790.7" y1="179.0" x2="802.7" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="808.7" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="808.7" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="832.7" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="832.7" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">5</text>
+<text x="852.7" y="141" font-size="15" font-weight="700" fill="#0F172A">Analyse</text>
+<text x="823.7" y="174" font-size="11.6" fill="#4A5568">5 notebooks: EDA, RFM,</text>
+<text x="823.7" y="193" font-size="10.6" fill="#4A5568">sellers, delivery model,</text>
+<text x="823.7" y="212" font-size="12.5" fill="#4A5568">reviews</text>
+<line x1="987.3" y1="179.0" x2="999.3" y2="179.0" stroke="#8A97AB" stroke-width="1.6" marker-end="url(#arw)"/>
+<rect x="1005.3" y="104" width="172.7" height="150" rx="12" fill="#F6F8FC" stroke="#D5DEEA"/>
+<rect x="1005.3" y="104" width="172.7" height="5" rx="2.5" fill="#1D4ED8" opacity="0.9"/>
+<circle cx="1029.3" cy="136" r="12" fill="#1D4ED8" opacity="0.14"/>
+<text x="1029.3" y="141" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">6</text>
+<text x="1049.3" y="141" font-size="15" font-weight="700" fill="#0F172A">Serve</text>
+<text x="1020.3" y="174" font-size="11.6" fill="#4A5568">Streamlit app, 6 pages</text>
+<text x="1020.3" y="193" font-size="11.6" fill="#4A5568">plus one static Plotly</text>
+<text x="1020.3" y="212" font-size="12.5" fill="#4A5568">page on GitHub Pages</text>
+<rect x="22" y="288" width="1156" height="96" rx="12" fill="#FBFCFE" stroke="#C7D2E0" stroke-dasharray="5 4"/>
+<text x="40" y="314" font-size="13" font-weight="700" fill="#0F172A">Quality gate</text>
+<text x="40" y="336" font-size="12.5" fill="#4A5568">dbt runs 70 tests (63 schema tests on keys, relationships and accepted values, plus 7 singular key and relationship</text>
+<text x="40" y="353" font-size="12.5" fill="#4A5568">tests); a failing test stops the build before a mart is published. The delivery model is reported as failed (ROC-AUC</text>
+<text x="40" y="370" font-size="12.5" fill="#4A5568">0.4193) rather than dropped from the repository.</text>
+<text x="22" y="428" font-size="11.5" fill="#7A8699">Built by Ibrahim Al-Maadawi (D.A. HEMA) · diagram checked 30 December 2026</text>
+</svg>

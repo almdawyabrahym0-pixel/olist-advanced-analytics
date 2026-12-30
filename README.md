@@ -159,3 +159,40 @@ The static dashboard needs none of that: `index.html` is self-contained apart fr
 ## Credits
 
 Source data: the public Olist Brazilian e-commerce dataset. Warehouse, models, notebooks, Streamlit app, dashboard and this README by Ibrahim Al-Maadawi, signed D.A. HEMA.
+
+## Architecture
+
+<p align="center">
+  <img src="docs/ARCHITECTURE.svg" alt="Olist analytics architecture: nine raw CSVs, DuckDB load, dbt warehouse, dbt tests, notebooks, Streamlit and static dashboard" width="100%" />
+</p>
+
+Nine public CSVs are loaded as-is into DuckDB, dbt builds the warehouse in layers and tests every key on the way, five notebooks answer the business questions, and the results ship twice: a six-page Streamlit app for exploring the warehouse and one static page for a phone. Raw data and the warehouse stay out of the repository, so the pipeline is the deliverable.
+
+## Dashboard
+
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/"><img src="Dashboard/Screens/web_overview.png" alt="Olist dashboard, live page: orders and delivered orders by month, product revenue, average order value" width="100%" /></a>
+</p>
+<p align="center">
+  <img src="Dashboard/Screens/web_detail.png" alt="Olist dashboard, live page: late delivery rate, review scores, top categories, customer states" width="100%" />
+</p>
+<p align="center"><sub>Screenshots captured from the live page on 30 December 2026, 2400 px wide.</sub></p>
+
+## Running it from zero
+
+```bash
+docker compose up --build olist-ingestion
+docker compose run --rm dbt dbt build --profiles-dir .
+docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d --build dashboard
+```
+
+The full walkthrough, including the data step and the SQL Server load, is in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+## Documentation
+
+- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
+- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
+
+
