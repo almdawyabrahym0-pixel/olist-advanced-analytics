@@ -1,232 +1,239 @@
-# Olist Advanced Analytics
+<div align="center">
+  <img src="assets/hero.svg" alt="Olist Advanced Analytics: 99,441 marketplace orders from September 2016 to August 2018, R$13.2 million of item value, 3,095 sellers, 8.11 percent of deliveries late" width="100%" />
+</div>
 
-An end-to-end analysis of the Olist Brazilian marketplace: 99,441 orders placed between September 2016 and October 2018 by 96,096 customers, sold by 3,095 sellers. The raw CSVs land in DuckDB, dbt builds the warehouse in layers with tests on every key, five notebooks answer the business questions, and the results ship twice: a six-page Streamlit app for exploring the warehouse, and one static Plotly page on GitHub Pages that opens on any phone.
+<div align="center">
 
-Built by Ibrahim Al-Maadawi (D.A. HEMA).
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-warehouse-FFF000?style=for-the-badge&logo=duckdb&logoColor=black)
+![dbt](https://img.shields.io/badge/dbt-modelled-FF694B?style=for-the-badge&logo=dbt&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-portal-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-static_page-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge)
 
-**Live dashboard:** [almdawyabrahym0-pixel.github.io/olist-advanced-analytics](https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/) — one static page over the notebook aggregates, with a year filter for the monthly series.
+![Orders](https://img.shields.io/badge/orders-99%2C441-e11d48?style=for-the-badge)
+![Item value](https://img.shields.io/badge/item_value-R%2413.2M-e11d48?style=for-the-badge)
+![Sellers](https://img.shields.io/badge/sellers-3%2C095-e11d48?style=for-the-badge)
+![Late](https://img.shields.io/badge/delivered_late-8.11%25-e11d48?style=for-the-badge)
 
-## The business problem
+</div>
 
-A marketplace has three customers at once: the buyer who wants the parcel on time, the seller who wants the sales, and the operator who carries the cost of both failing. Olist's public dataset lets one analysis serve all three, but only if the measures stay honest. Item value is not what the buyer paid, a canceled order is not a sale, and a review score is not a sentiment. The project answers:
+<p align="center">
+  99,441 orders placed on a Brazilian marketplace between September 2016 and August 2018, by 96,096 customers,
+  sold by 3,095 sellers. The raw CSVs land in DuckDB, dbt builds the warehouse in layers with tests on every key,
+  five notebooks answer the business questions, and the results ship twice: a six-page Streamlit app and one static
+  page that opens on any phone. Every number below is computed from the dataset.
+</p>
 
-1. How big is the marketplace, and how did it grow month by month?
-2. What sells, and where are the buyers and the sellers?
-3. Which customers are worth keeping, and which have already gone quiet?
-4. Which sellers carry the revenue, and how concentrated is that?
-5. Where does delivery fail, and can a checkout-time model see it coming?
-6. What do buyers actually write in the reviews?
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/"><b>Live dashboard</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/DATA_SOURCE.md">Data source</a>
+  &nbsp;·&nbsp;
+  <a href="docs/DATA_QUALITY_CHECKS.md">Data quality checks</a>
+  &nbsp;·&nbsp;
+  <a href="docs/RUNBOOK.md">Runbook</a>
+  &nbsp;·&nbsp;
+  <a href="docs/ARCHITECTURE.svg">Architecture</a>
+</p>
 
-## Data source, date and licence
+## Contents
 
 | | |
 |---|---|
-| Dataset | Olist Brazilian e-commerce public dataset (9 CSV files) |
-| Publisher | Olist, published on Kaggle |
-| Link | https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce |
-| Licence | CC BY-NC-SA 4.0, as listed on the dataset page (checked 30 December 2026) |
-| Period | Orders placed between September 2016 and October 2018 |
-| Size | 99,441 orders, 96,096 customers, 3,095 sellers, 9 files |
-| Grain | One row per order, order item, payment, review, customer, seller, product, geolocation zip prefix |
-| Provenance status | Recorded: the README names the dataset and its size |
+| [The numbers at a glance](#the-numbers-at-a-glance) | The whole dataset in one table |
+| [What the data says](#what-the-data-says) | Eight findings, each with a chart |
+| [The dashboard](#the-dashboard) | Live page and the Streamlit portal |
+| [How it works](#how-it-works) | Pipeline, model layers, files, quickstart |
+| [Data quality](#data-quality) | What the tests catch |
+| [What this does not claim](#what-this-does-not-claim) | Provenance and the limits of the numbers |
 
-The nine files and what each row means are listed in the README's *The data* section, together with the two rules the model applies: item value is not what the buyer paid, and a cancelled order is not a sale.
+## The numbers at a glance
 
-The full record, including what is and is not in the repository, is in [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md).
+| Metric | Value |
+|---|---|
+| Orders | **99,441** |
+| Delivered | 96,478 (**97.0%**) |
+| Canceled | 625 (0.6%) |
+| Order items | 112,650 |
+| Item value | **R$13,221,498.11** |
+| Freight charged | R$2,198,275.64 |
+| Payments recorded | R$15,422,461.77 |
+| Average order value | R$137.04 |
+| Customers | 96,096 (93,358 with an RFM score) |
+| Sellers | 3,095 |
+| Sellers with at least one sale | 3,095, R$13,591,643.70 in seller sales |
+| Delivered late | 7,827 of 96,476 (**8.11%**) |
+| Reviews | 99,224, mean score **4.09** |
+| Period | September 2016 to August 2018, with a truncated tail in September and October 2018 |
 
-Nine CSVs from the public Olist dataset, loaded as-is into `raw.*`:
+## What the data says
 
-| File | Grain | Used for |
-| --- | --- | --- |
-| `olist_orders_dataset.csv` | one row per order | status, purchase, approval, carrier and delivery timestamps, estimated delivery |
-| `olist_order_items_dataset.csv` | one row per item in an order | price, freight, product, seller |
-| `olist_order_payments_dataset.csv` | one row per payment | payment type, installments, value |
-| `olist_order_reviews_dataset.csv` | one row per review | score, comment title and message |
-| `olist_customers_dataset.csv` | one row per customer_id | city, state, `customer_unique_id` |
-| `olist_sellers_dataset.csv` | one row per seller | city, state |
-| `olist_products_dataset.csv` | one row per product | category, weight, photo and description lengths |
-| `olist_geolocation_dataset.csv` | zip prefix coordinates | loaded and staged, not used in the marts |
-| `product_category_name_translation.csv` | Portuguese to English category | readable category names |
+### 1. The marketplace multiplied by twenty-three, then the data stops
 
-The grain matters. `customer_id` is per order, `customer_unique_id` is per person, and every customer metric in the marts uses `customer_unique_id`; using the wrong one inflates the customer count by roughly the number of repeat orders.
+<img src="assets/monthly-revenue.png" alt="Monthly item value and order counts from October 2016 to October 2018, peaking at R$987,765 in November 2017" width="100%" />
 
-## Structure and how to run
+October 2016 recorded 324 orders. November 2017 was the peak: 7,544 orders, 8,665 items and R$987,765.37 of item value. Through 2018 the marketplace held between 6,167 and 7,269 orders a month, and then the file simply ends: September 2018 has 16 orders and October 2018 has 4. That is a truncated export, not a collapse, and it is why the monthly chart stops where it does.
+
+### 2. Health and beauty leads by value, not by volume
+
+<img src="assets/categories.png" alt="Top categories by item value, led by health and beauty at R$1.26 million across 9,670 items" width="100%" />
+
+`health_beauty` turns over R$1,258,681.34 on 9,670 items, ahead of `watches_gifts` at R$1,205,005.68 and `bed_bath_table` at R$1,036,988.68. `bed_bath_table` needs 11,115 items to reach its number, which is the whole story of the chart: some categories sell a lot of cheap things, others sell fewer expensive ones. The top fifteen categories carry R$10,368,422.15 across 87,757 items.
+
+### 3. The buyers and the sellers sit in the same corner of the country
+
+<img src="assets/states.png" alt="Orders by customer state, São Paulo first with 41,746 orders" width="100%" />
+
+São Paulo state accounts for 41,746 orders (42.0%), then Rio de Janeiro with 12,852 and Minas Gerais with 11,635. The top fifteen states hold 95,571 of 99,441 orders. Seller geography is the same shape: 1,849 of 3,095 sellers (59.7%) are in São Paulo and take R$8.75m, 64.4% of seller sales. Distance is short for most of the marketplace, which makes the delivery numbers below harder to excuse.
+
+### 4. Almost nobody comes back
+
+<img src="assets/rfm.png" alt="RFM segments by revenue and average spend, champions highest at R$306 per customer" width="100%" />
+
+93,099 of 96,096 customers (96.9%) bought once and never returned, spending R$155.98 each. The 2,948 repeat buyers spent R$292.57 and the 49 loyal ones R$780.35. Scored by recency, frequency and value, the 9,683 Champions are the most valuable group per head at R$306.25, while 11,198 At Risk customers spent R$166.53 each and have been quiet for 473 days on average. The largest segment by count, Loyal and Potential at 35,134, spends R$191.40 a head and was last seen 134 days ago.
+
+### 5. A tenth of the sellers carry two thirds of the sales
+
+<img src="assets/seller-segments.png" alt="Seller performance bands: 9.4 percent of sellers hold 66.27 percent of seller sales" width="100%" />
+
+292 sellers (9.4%) are High Performers and hold R$9,007,790.26, which is 66.27% of seller sales. The 2,281 Low Performers are 73.7% of the seller base and hold 11.98%. The bands are thresholds written into the dbt model, so read this as a ranking of who matters operationally, not as an industry benchmark.
+
+### 6. One delivery in twelve arrives late, and the worst month is March 2018
+
+<img src="assets/late-delivery.png" alt="Share of delivered orders that arrived late, month by month, peaking at 21.36 percent in March 2018" width="100%" />
+
+7,827 of the 96,476 delivered orders missed their estimated date, 8.11% overall. March 2018 was the worst month at 21.36% (1,496 late of 7,003), and November 2017, the peak sales month, hit 14.31%. The best month was June 2018 at 1.36%. Late delivery is not a steady background rate; it spikes exactly when volume spikes.
+
+### 7. The estimate is padded, and the parcel still misses
+
+<img src="assets/delivery-days.png" alt="Average estimated delivery days versus actual delivery days per month, estimate consistently higher" width="100%" />
+
+In most months the checkout estimate promised 16 to 28 days and the parcel arrived in 8 to 17. The estimate is consistently more generous than reality, so the 8.11% late rate is not the product of an optimistic promise: those orders missed a deadline that already had slack built in.
+
+### 8. Reviews are bimodal, and the late-delivery model does not work
+
+<img src="assets/review-scores.png" alt="Distribution of 99,224 review scores, 57.8 percent five stars and 11.5 percent one star" width="100%" />
+
+99,224 reviews average 4.09. 57,328 of them (57.8%) are five stars and 11,424 (11.5%) are one star, with very little in between. Most negative comments are written on a one-star review: 62.4% of the comments classified as negative sit on that score.
+
+A classifier built to flag late deliveries before they ship, on 19,294 holdout orders with a 5.3% late rate, scored **ROC-AUC 0.4193 and PR-AUC 0.0467**, with 0.26 recall: 262 late orders caught against 5,471 false alarms. That is worse than a coin flip and it is reported here as a negative result. The features available at checkout, mostly distance and category, do not carry the signal. The delivery date slips later, in the carrier's hands, where this dataset cannot see it.
+
+### Also worth knowing
+
+- **Item value is not what the buyer paid.** Payments total R$15,422,461.77 against R$13,221,498.11 of item value and R$2,198,275.64 of freight. Revenue claims use payments; product claims use item value. Mixing them inflates every number.
+- **A canceled order is not a sale.** 625 orders were canceled and are excluded from the delivery measures.
+- **The review score is not a sentiment.** The score is a click; the comment is the text. They are analysed separately, in notebook 05.
+- **Two customer classifications coexist.** The RFM segments above are computed in notebook 02 and never written back to the warehouse; `dim_customers.customer_segment` is a different classification from the dbt model. They are not interchangeable.
+
+## The dashboard
+
+The static page at **[almdawyabrahym0-pixel.github.io/olist-advanced-analytics](https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/)** carries the aggregates with a year filter for the monthly series, and opens on a phone.
 
 <p align="center">
-  <img src="docs/ARCHITECTURE.svg" alt="Olist analytics architecture: nine raw CSVs, DuckDB load, dbt warehouse, dbt tests, notebooks, Streamlit and static dashboard" width="100%" />
+  <img src="Dashboard/Screens/web_overview.png" alt="Olist dashboard overview page with the monthly series, category split and state map" width="49%" />
+  <img src="Dashboard/Screens/web_detail.png" alt="Olist dashboard detail page with RFM segments and seller performance" width="49%" />
 </p>
 
-Nine public CSVs are loaded as-is into DuckDB, dbt builds the warehouse in layers and tests every key on the way, five notebooks answer the business questions, and the results ship twice: a six-page Streamlit app for exploring the warehouse and one static page for a phone. Raw data and the warehouse stay out of the repository, so the pipeline is the deliverable.
+The Streamlit portal in `streamlit_app/app.py` adds six business pages plus a data explorer over the warehouse. It reads `warehouse/olist.duckdb` read-only and never writes to it.
+
+## How it works
+
+<img src="docs/ARCHITECTURE.svg" alt="Olist analytics architecture: nine raw CSVs, DuckDB load, dbt warehouse, dbt tests, notebooks, Streamlit and static dashboard" width="100%" />
+
+Nine public CSVs are loaded as-is into DuckDB, dbt builds the warehouse in layers and tests every key on the way, five notebooks answer the business questions, and the results ship twice. Raw data and the warehouse stay out of the repository, so the pipeline is the deliverable.
+
 ```
 .
-├── index.html                       The live dashboard: one static page, aggregates embedded
-├── ingestion/
-│   └── load_to_duckdb.py            Loads the nine raw CSVs into DuckDB schema raw
+├── ingestion/load_to_duckdb.py        Checks nine files, loads each into raw.*
 ├── dbt/
-│   ├── models/staging/              9 models: cast, rename, translate categories
-│   ├── models/intermediate/         4 models: per-order aggregates and enrichment
-│   ├── models/marts/                3 dimensions, 4 facts, 5 marts with schema tests
-│   └── tests/                       7 singular tests: keys, relationships, uniqueness
-├── notebooks/
-│   ├── 01_Exploratory_Data_Analysis.ipynb
-│   ├── 02_Customer_RFM_Analysis.ipynb
-│   ├── 03_Seller_Performance_Analysis.ipynb
-│   ├── 04_Delivery_Analysis_and_Prediction.ipynb
-│   └── 05_Review_and_Sentiment_Analysis.ipynb
-├── streamlit_app/app.py             Six business pages plus a data explorer
-├── inspect_warehouse.py             Prints the tables and row counts in the warehouse
-├── Dockerfile                       Ingestion image: DuckDB and dbt
-├── Dockerfile.analytics             Jupyter image for the notebooks
-├── Dockerfile.dashboard             Streamlit image
-├── docker-compose.yml               Ingestion and dbt services
-├── docker-compose.analytics.yml     Jupyter and dashboard services
-└── requirements-analytics.txt / requirements-dashboard.txt
+│   ├── models/staging/                9 models: cast, rename, trim
+│   ├── models/intermediate/           4 models: per-order aggregates
+│   ├── models/marts/                  3 dimensions, 4 facts, 5 marts with schema tests
+│   └── tests/                         7 singular tests: keys, relationships, uniqueness
+├── notebooks/                         01 EDA, 02 RFM, 03 sellers, 04 delivery, 05 reviews
+├── streamlit_app/app.py               Six business pages plus a data explorer
+├── index.html                         Static Plotly dashboard for GitHub Pages
+├── docs/                              Architecture, data source, quality checks, runbook
+├── Dockerfile                         Ingestion image: DuckDB and dbt
+├── Dockerfile.analytics               Jupyter analytics image
+├── Dockerfile.dashboard               Streamlit dashboard image
+└── docker-compose.yml                 Ingestion, dbt and analytics services
 ```
 
-The raw CSVs and the built warehouse are not in the repository: `data/` and `warehouse/*.duckdb` are in `.gitignore`, because the files are hundreds of megabytes and the warehouse is reproducible from them. Everything else needed to rebuild it is here.
-| Layer | Models | What they do |
-| --- | --- | --- |
-| staging | 9 | Cast timestamps and money, rename columns, join the English category names |
-| intermediate | 4 | Aggregate items, payments and reviews per order, then enrich the order with all three |
-| marts | 12 | `dim_customers`, `dim_products`, `dim_sellers`, `fct_orders`, `fct_order_items`, `fct_payments`, `fct_reviews`, and the five `mart_*` tables the notebooks read |
-| tests | 7 singular + schema tests | Composite-key uniqueness on items and payments, and every child-to-parent relationship |
+| Layer | What it holds | What it proves |
+|---|---|---|
+| `raw` | The nine CSVs, loaded with `read_csv_auto` | Nothing. It is the source, untouched |
+| `staging` | Cast and renamed columns, one model per file | Types are right before anything joins |
+| `intermediate` | Order-level aggregates of items, payments, reviews | One row per order, joins already reconciled |
+| `marts` | 3 dimensions, 4 facts, 5 business tables | The numbers the notebooks and the app read |
+| `tests` | 7 singular + 63 schema definitions | A broken key fails the build instead of a chart |
 
-`fct_orders` is the single order-level fact the rest of the project trusts: one row per order with item counts, item value, freight, payment total, review score and delivery days attached. `mart_sales_performance`, `mart_customer_analytics`, `mart_seller_performance`, `mart_delivery_analytics` and `mart_review_analytics` are the business-facing aggregates, and each one is defined once so the notebooks and the Streamlit app cannot drift apart.
-```
-nine CSVs  ->  raw.* in DuckDB  ->  staging  ->  intermediate  ->  marts  ->  notebooks, Streamlit, static dashboard
-```
-
-The ingestion script checks that all nine files exist before it writes anything, loads each one into `raw.*` with `read_csv_auto`, and creates the warehouse file if needed. dbt then builds the layers in order: staging casts and renames, intermediate aggregates per order, marts publish the dimensions, facts and business tables, and the seven singular tests run against the keys and relationships so a broken join fails the build instead of quietly changing a number.
-
-```bash
-docker compose up --build olist-ingestion
-docker compose run --rm dbt dbt build --profiles-dir .
-docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d --build dashboard
-```
-
-The full walkthrough, including the data step and any SQL load, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
-
-## Data quality tests
-
-Run of record: no row-level run is possible inside the repository: the CSVs are not stored here. What follows is the test suite that runs at build time plus the figures the project records from its own runs.
-
-- **dbt schema tests** - not null, unique, relationships and accepted values on staging, intermediate and mart models: 63 test definitions across 10 YAML files
-- **Singular key tests** - order_items and payments composite keys unique; every item, payment and review points at an existing order: 7 SQL tests in dbt/tests/
-- **Referential coverage** - order items to products and sellers, payments to orders, reviews to orders: covered by the singular relationship tests
-- **Delivery model** - trained without post-outcome fields (delivery date, review, payments): ROC-AUC 0.4193, reported as failed
-- **Measure separation** - item value, customer payments and item value on all orders kept apart: R$13.22m, R$15.42m, R$13.59m labelled separately
-- **Edge months** - months with a handful of orders are visible rather than trimmed: Sep 2016: 4 orders; Sep/Oct 2018: 16 and 4
-
-Every check, with the method and what it does not cover, is in [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md).
-
-## Results and limits
-
-Every figure below is computed in the notebooks from the marts in this repository. The full breakdown, with charts, is on the live dashboard.
-
-**Scale.** 99,441 orders, 112,650 items, R$13,591,643.70 of item value and R$2,251,909.54 of freight across the whole window. 96,478 orders were delivered (97.0%), 625 canceled (0.6%), the rest are in intermediate statuses. On delivered orders only, product revenue is R$13,221,498.11 and buyers paid R$15,422,461.77 in total, which is the same money plus freight. Average order value is R$137.04.
-
-**Growth, and where it stops.** Monthly order count climbs from 324 in October 2016 to a peak of 7,544 in November 2017, then settles in the 6,000 to 7,300 range through 2018. November 2017 is also the revenue peak at R$987,765.37 of product revenue on 8,665 items. September and October 2018 carry 16 and 4 orders: the collection window ends there, so those months are a truncated tail, not a collapse.
-
-**What sells.** Health and beauty leads with R$1,258,681.34 on 9,670 items, then watches and gifts at R$1,205,005.68 and bed, bath and table at R$1,036,988.68. Those fifteen categories carry R$10.37m of item value between them, most of it on delivered orders.
-
-**Where the buyers are.** São Paulo state places 41,746 orders, 42.0% of the marketplace, ahead of Rio de Janeiro (12,852) and Minas Gerais (11,635). The fifteen largest states account for 95,571 orders, so the long tail is small.
-
-**Who is worth keeping.** Of 93,358 customers with at least one delivered order, the RFM segmentation puts 9,683 in Champions (R$2,965,384.94 of payments, R$306.25 each on average) and 35,134 in Loyal or Potential Loyal, the largest single group. 11,198 sit in At Risk with R$1,864,797.76 at an average of 473 days since their last purchase, which is where retention spend has the most to recover. The harder number is repeat behaviour: 93,099 customers bought once and never returned, 96.9% of the base, and the 2,948 who came back spend R$292.57 on average against R$155.98 for a one-time buyer.
-
-**Who carries the sales.** 292 of the 3,095 sellers (9.4%) are High Performers and hold 66.27% of seller sales; the 2,281 Low Performers hold 11.98%. Geography compounds it: 1,849 sellers (59.7%) sit in São Paulo state and account for R$8.75m, 64.4% of seller sales. The performance bands are thresholds set in the dbt model, not an industry benchmark, so read them as a ranking rather than a verdict.
-
-**Where delivery fails.** 7,827 of 96,476 delivered orders arrived after the estimated date, 8.11% overall, and the rate is not stable: 1.36% in June 2018 against 21.36% in March 2018 (1,496 orders late out of 7,003) and 14.31% in November 2017. Actual delivery time is 8 to 17 days in most months while the estimate given at checkout runs 16 to 28 days, so the promise is padded and still missed in the bad months.
-
-**What the model is worth.** The late-delivery classifier is a negative result and the repository says so. On a chronological holdout of 19,294 orders with a 5.3% late rate, it scores ROC-AUC 0.4193 and PR-AUC 0.0467: below random on ranking, and barely above the base rate on precision. Recall on late orders is 0.26 with 5,471 false alarms against 262 hits. The conclusion is not "tune the model", it is that checkout-time attributes in this dataset do not carry the signal: the late deliveries cluster in a few calendar months, which is an operational cause, not an order-level one.
-
-**What the reviews say.** 99,224 reviews carry a score: 57,328 five-star (57.8%) and 11,424 one-star (11.5%), an average of 4.09. 40,950 reviews carry comment text (41.27%). The most frequent words are `produto` (19,614), `prazo` (8,598) and `entrega` (7,000): product, deadline, delivery. The score-based labels and the text-based lexicon are kept apart on purpose, because the lexicon is a 30-word seed list and is not a sentiment model.
-
-**Limits.** - **The raw data and the warehouse are not in the repository.** Every number here is reproducible from the CSVs, not verifiable inside the repo without them.
-- **Measures are not interchangeable.** Product revenue counts item value on delivered orders (R$13.22m); customer payments count what buyers paid including freight (R$15.42m); item value across all 99,441 orders, delivered or not, is R$13.59m. The notebooks, the app and the dashboard label which one they show.
-- **The model failed and is reported as failed.** ROC-AUC 0.4193 is worse than random. It is kept in the repository as a documented negative result, not as a product.
-- **The delivery model excludes post-outcome fields by design** (actual delivery date, review, payment aggregates), which is the honest constraint but also the reason it cannot see what a later analysis would.
-- **The sentiment layer is exploratory.** A 30-word Portuguese seed lexicon with no negation or irony handling, evaluated against review scores rather than human labels. Treat the agreement with the scores as a sanity check.
-- **Two customer classifications coexist.** The RFM segments in notebook 02 are computed in the notebook and never written back to the warehouse; `dim_customers.customer_segment` is a different classification from the dbt model. Do not mix them.
-- **Edge months are thin.** September 2016 has 4 orders and September to October 2018 have 16 and 4; the monthly charts include them and label the truncation.
-- **Geolocation is loaded but unused.** The zip-prefix coordinates are staged and not joined into any mart, so there is no distance analysis here.
-
-## Dashboard
-
-<p align="center">
-  <a href="https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/"><img src="Dashboard/Screens/web_overview.png" alt="Olist dashboard, live page: orders and delivered orders by month, product revenue, average order value" width="100%" /></a>
-</p>
-<p align="center">
-  <img src="Dashboard/Screens/web_detail.png" alt="Olist dashboard, live page: late delivery rate, review scores, top categories, customer states" width="100%" />
-</p>
-<p align="center"><sub>Screenshots captured from the live page on 30 December 2026, 2400 px wide.</sub></p>
-
-## Reproducing the results
+### Quickstart
 
 Prerequisites: Docker, or Python 3.11+ with DuckDB and dbt-duckdb installed locally.
 
-1. Download the nine CSVs from the public Olist dataset and put them in `data/` at the repository root.
-2. Load the warehouse:
-
-```
-docker compose up olist-ingestion
-```
-
-3. Build the models. dbt needs a `dbt/profiles.yml` (git-ignored) pointing at the DuckDB file. Copy the
-   ready-made example first: `cp dbt/profiles.yml.example dbt/profiles.yml`.
-
-```yaml
-olist_analytics:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: /app/warehouse/olist.duckdb
-      schema: main
-```
-
-```
-docker compose run --rm dbt dbt build --profiles-dir .
-```
-
-4. Notebooks and the Streamlit app:
-
-```
-docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d analytics dashboard
-```
-
-Jupyter is on `http://localhost:8888` and the dashboard on `http://localhost:8502`. The dashboard reads `warehouse/olist.duckdb` read-only and never writes to it.
-
-Without Docker, run `python ingestion/load_to_duckdb.py` (edit the two paths at the top), then `dbt build` from the `dbt/` folder, then `python -m streamlit run streamlit_app/app.py` with `duckdb`, `pandas`, `plotly` and `streamlit` installed from `requirements-dashboard.txt`.
-
-The static dashboard needs none of that: `index.html` is self-contained apart from the Plotly CDN script.
 ```bash
-docker compose up --build olist-ingestion
-docker compose run --rm dbt dbt build --profiles-dir .
-docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d --build dashboard
+git clone https://github.com/almdawyabrahym0-pixel/olist-advanced-analytics.git
+cd olist-advanced-analytics
+
+# 1. Put the nine Olist CSVs in data/ (see docs/DATA_SOURCE.md for the file list)
+python ingestion/load_to_duckdb.py          # builds warehouse/olist.duckdb
+
+# 2. Build the models and run every test
+cp dbt/profiles.yml.example dbt/profiles.yml
+cd dbt && dbt build --profiles-dir . && cd ..
+
+# 3. Explore
+jupyter lab notebooks/                       # the five notebooks
+python -m streamlit run streamlit_app/app.py # the portal, on :8501
 ```
 
-The full walkthrough, including the data step and the SQL Server load, is in
-[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+With Docker instead: `docker compose run --rm olist-ingestion`, then `docker compose run --rm dbt dbt build --profiles-dir .`, then `docker compose -f docker-compose.yml -f docker-compose.analytics.yml up -d --build dashboard` for the portal on `:8502`. The full sequence, including the Windows notes, is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+### Stack
+
+| Piece | Version | Role |
+|---|---|---|
+| Python | 3.11+ | Ingestion, notebooks, app |
+| DuckDB | 1.4.4+ | Warehouse file, read by dbt and Streamlit |
+| dbt-duckdb | 1.x | Staging, intermediate and mart models, all tests |
+| pandas / numpy | 2.3.3 / 2.0+ | Notebook analysis |
+| scikit-learn | 1.5+ | The late-delivery classifier |
+| Plotly / Streamlit | 6.0+ / 1.40+ | Static page and portal |
+| matplotlib | 3.9+ | The charts in this README |
+
+## Data quality
+
+The tests run on every `dbt build`, so a broken join fails the pipeline rather than quietly changing a number.
+
+- **Singular key tests**, 7 SQL files in `dbt/tests/`: composite-key uniqueness on order items and payments, and every item, payment and review pointing at an existing order.
+- **Schema tests**, 63 definitions across 10 YAML files: not null, unique, relationships and accepted values on staging, intermediate and mart models.
+- **Referential coverage**: items to products and sellers, payments to orders, reviews to orders.
+- **What the ingestion checks**: all nine files exist before anything is written.
+
+The full list, with the columns each test covers, is in [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md).
+
+## What this does not claim
+
+- **The raw CSVs are not in this repository.** They are the public Olist dataset (CC BY-NC-SA 4.0). The pipeline, the models and the notebooks are the deliverable. Figures in this README are computed from the dataset and match the aggregates the dashboard is built on.
+- **The period is September 2016 to August 2018 in substance.** September and October 2018 contain 16 and 4 orders, a truncated export, and are excluded from every rate.
+- **Item value is not revenue.** No profit, margin, commission or take rate is claimed anywhere: the dataset has no cost side.
+- **The seller bands are thresholds, not benchmarks.** High, Medium and Low are set in the dbt model to rank sellers against each other.
+- **The late-delivery model is a negative result.** ROC-AUC 0.4193 is reported because it was measured, not because it works. No deployment claim is made.
+- **The review sentiment is a keyword classifier, not a judgement of the writing.** It is used to split comments, not to grade customers.
+- **Geolocation is zip-prefix level.** State maps are accurate at state level and should not be read as city maps.
 
 ## Documentation
 
-- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
-- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
-
-- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
-- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
-- [`docs/ARCHITECTURE.svg`](docs/ARCHITECTURE.svg) - the pipeline diagram used above.
+| File | What it holds |
+|---|---|
+| [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) | The nine files, their grain, the licence and what is not in the repo |
+| [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) | Every test and the column it guards |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Build, run and rebuild, including the Docker path |
+| [`docs/ARCHITECTURE.svg`](docs/ARCHITECTURE.svg) | The pipeline, end to end |
+| [`README_NOTEBOOKS.md`](README_NOTEBOOKS.md) | What each of the five notebooks answers |
 
 ## Credits
 
-Source data: the public Olist Brazilian e-commerce dataset. Warehouse, models, notebooks, Streamlit app, dashboard and this README by Ibrahim Al-Maadawi, signed D.A. HEMA.
-
-Run `python scripts/check_repo.py` to re-check the data and the documentation contract in one command.
-
-<p align="center">
-  <a href="https://almdawyabrahym0-pixel.github.io/olist-advanced-analytics/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
-  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-121828?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
-  <a href="https://github.com/almdawyabrahym0-pixel/olist-advanced-analytics"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
-</p>
+Built by **Ibrahim Al-Maadawi** (D.A. HEMA). Data: the Olist Brazilian e-commerce public dataset, published by Olist on Kaggle under CC BY-NC-SA 4.0. Code under the MIT licence in [`LICENSE`](LICENSE).
